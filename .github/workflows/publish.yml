@@ -19,18 +19,18 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install gettext to compile translation files
         run: sudo apt-get install -y gettext
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false # prevent cache poisoning
       # From src/, so that only this package's catalogs are compiled.
       - run: uv run ../testmanage.py compilemessages
         working-directory: src
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: compiled-message-catalogs
           if-no-files-found: error
@@ -42,13 +42,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: compiled-message-catalogs
           # The artifact is rooted at the folder before the upload's `**` wildcard.
@@ -62,7 +62,7 @@ jobs:
           f = r.files('wagtail_command_palette');
           assert all((f / p).is_file() for p in ('templates/wagtail_command_palette/palette.html', 'static/wagtail_command_palette/palette.js', 'locale/fr/LC_MESSAGES/django.mo'));
           print(w.__version__)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: ./dist
@@ -74,7 +74,7 @@ jobs:
       id-token: write # required for trusted publishing
     environment: pypi
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/
