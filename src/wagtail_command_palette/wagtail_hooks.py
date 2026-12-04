@@ -3,6 +3,7 @@ from django.templatetags.static import static
 from django.urls import include, path
 from django.utils.html import format_html
 from wagtail import hooks
+from wagtail.admin.userbar import BaseItem
 
 from wagtail_command_palette import views
 
@@ -29,3 +30,12 @@ def global_admin_css():
 @hooks.register("insert_global_admin_js")
 def global_admin_js():
     return render_to_string("wagtail_command_palette/palette.html")
+
+
+class PaletteUserbarItem(BaseItem):
+    template_name = "wagtail_command_palette/userbar_item.html"
+
+
+@hooks.register("construct_wagtail_userbar")
+def add_userbar_item(request, items, page):
+    items.append(PaletteUserbarItem())

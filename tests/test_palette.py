@@ -9,7 +9,7 @@ from django.urls import reverse
 from wagtail.documents import get_document_model
 from wagtail.images import get_image_model
 from wagtail.images.tests.utils import get_test_image_file
-from wagtail.models import Page
+from wagtail.models import Page, Site
 
 from wagtail_command_palette.models import BlockEntry
 from wagtail_command_palette.test.models import Advert, ArticlePage
@@ -220,3 +220,14 @@ def test_previews_need_the_permission_to_edit(client):
 
     assert image_preview.status_code in (302, 403)
     assert document_preview.status_code == 404
+
+
+def test_userbar_of_the_site_links_to_the_palette(admin_client, page):
+    page.save_revision().publish()
+    site = Site.objects.get(is_default_site=True)
+    site.root_page = page
+    site.save()
+
+    html = admin_client.get("/").content.decode()
+
+    assert 'href="//testserver/admin/#command-palette"' in html

@@ -1,0 +1,11 @@
+{% extends "wagtailadmin/userbar/item_base.html" %}
+{% load i18n wagtailadmin_tags %}
+
+{% block item_content %}
+    {% url 'wagtailadmin_home' as admin_home_url %}
+    {# The hash opens the palette once in the admin (palette.js). #}
+    <a href="{% build_absolute_url admin_home_url %}#command-palette" target="_parent" role="menuitem">
+        {% icon name="search" classname="w-action-icon" %}
+        {% translate 'Search the admin' %}
+    </a>
+{% endblock %}

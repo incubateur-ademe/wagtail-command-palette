@@ -39,6 +39,8 @@ Blocks are then kept in sync when an object or one of its revisions is saved.
 
 Requires Wagtail 7.4 or later. Works with any modelsearch backend (database, Elasticsearch, OpenSearch).
 
+On the site itself, the Wagtail userbar gets a "Search the admin" entry. It leads to the admin with the palette open: the palette is made of admin parts, which the site does not load.
+
 ## Keyboard
 
 | Key | Action |
