@@ -39,7 +39,7 @@ Blocks are then kept in sync when an object or one of its revisions is saved.
 
 Requires Wagtail 7.4 or later. Works with any modelsearch backend (database, Elasticsearch, OpenSearch).
 
-On the site itself, the Wagtail userbar gets a "Search the admin" entry. It leads to the admin with the palette open: the palette is made of admin parts, which the site does not load.
+On the site itself, the Wagtail userbar gets a "Search the admin" entry, and Cmd+K / Ctrl+K works too. The palette opens over the page, in a frame on the admin, and a result opens in the whole window. This needs the admin on the same origin as the site, and a site Content-Security-Policy that lets the site frame itself (`frame-src 'self'`). Elsewhere, or without JavaScript, the entry leads to the admin with the palette open.
 
 ## Keyboard
 

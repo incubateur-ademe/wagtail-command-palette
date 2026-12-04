@@ -80,3 +80,9 @@
     display: none;
   }
 }
+
+/* The page the userbar frames over the site: only the dialog shows. */
+html:has(.wcp-frame),
+.wcp-frame {
+  background: transparent;
+}

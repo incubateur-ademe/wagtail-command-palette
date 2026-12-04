@@ -1,0 +1,5 @@
+{% extends "wagtailadmin/admin_base.html" %}
+{% load i18n %}
+{# An admin page with nothing but the palette, shown in a frame over the site (userbar.js). #}
+{% block titletag %}{% translate "Search the admin" %}{% endblock %}
+{% block bodyclass %}wcp-frame{% endblock %}

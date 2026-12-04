@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Preview of images, and of the documents the browser can display (PDF by default).
-- A "Search the admin" entry in the Wagtail userbar of the site, which opens the admin
-  with the palette open.
+- A "Search the admin" entry in the Wagtail userbar of the site, and Cmd+K / Ctrl+K on
+  the site: the palette opens over the page.
 
 ### Changed
 

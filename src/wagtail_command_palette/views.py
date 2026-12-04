@@ -13,6 +13,12 @@ from wagtail_command_palette.models import BlockEntry
 from wagtail_command_palette.search import search
 
 
+@xframe_options_sameorigin_override
+def frame(request):
+    """The palette alone, for the frame the userbar opens over the site."""
+    return render(request, "wagtail_command_palette/frame.html")
+
+
 def results(request):
     query = request.GET.get("q", "").strip()
     return render(

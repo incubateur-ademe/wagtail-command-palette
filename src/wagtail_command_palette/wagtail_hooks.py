@@ -12,6 +12,7 @@ from wagtail_command_palette import views
 def register_admin_urls():
     urls = [
         path("", views.results, name="results"),
+        path("frame/", views.frame, name="frame"),
         path("block/<int:pk>/", views.BlockPreview.as_view(), name="block_preview"),
         path("image/<int:pk>/", views.image_preview, name="image_preview"),
         path("document/<int:pk>/", views.document_preview, name="document_preview"),

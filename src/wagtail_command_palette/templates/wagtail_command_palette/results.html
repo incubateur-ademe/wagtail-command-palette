@@ -4,10 +4,12 @@
         <div class="w-label-3" id="wcp-group-{{ forloop.counter }}">{{ category.label }}</div>
         {% for result in category.results %}
             {# Closes the dialog: a result on the page being edited only changes the hash. #}
+            {# target _top: over the site, the palette is in a frame. #}
             <a role="option"
                aria-selected="false"
                id="wcp-option-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
                href="{{ result.url }}"
+               target="_top"
                data-action="w-dialog#hide"
                {% if result.preview_url %}data-preview="{{ result.preview_url }}"{% endif %}>
                 {% icon name=result.icon %}

@@ -44,12 +44,18 @@
     event.preventDefault();
   });
 
-  // Arriving from the userbar of the site, whose link ends with #command-palette. w-swap is
+  // Arriving from the userbar of the site, whose links end with #command-palette. w-swap is
   // ready after the dialog around it, so both can act on the opening.
   document.addEventListener("w-swap:ready", (event) => {
     if (event.target.id === "wcp-results" && location.hash === "#command-palette") {
       document.getElementById("wcp").dispatchEvent(new CustomEvent("w-dialog:show"));
     }
+  });
+
+  // Over the site, the palette is alone in a frame, which goes when it closes.
+  // Later, so that the click on a result has gone to its link first.
+  document.addEventListener("w-dialog:hidden", (event) => {
+    if (event.target.id === "wcp") setTimeout(() => window.frameElement?.remove());
   });
 
   document.addEventListener("w-swap:success", (event) => {

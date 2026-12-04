@@ -111,6 +111,7 @@ def test_results_are_grouped_by_category(admin_client, page):
     assert f'href="/admin/pages/{page.pk}/edit/"' in html
     assert "Budget sale" in html
     assert 'href="/admin/pages/search/?q=budget"' in html
+    assert "{#" not in html  # a template comment over two lines shows as text
 
 
 def test_admin_menu_items_are_found(admin_client):
@@ -222,12 +223,20 @@ def test_previews_need_the_permission_to_edit(client):
     assert document_preview.status_code == 404
 
 
-def test_userbar_of_the_site_links_to_the_palette(admin_client, page):
+def test_userbar_of_the_site_opens_the_palette_in_a_frame(admin_client, page):
     page.save_revision().publish()
     site = Site.objects.get(is_default_site=True)
     site.root_page = page
     site.save()
 
     html = admin_client.get("/").content.decode()
+    frame = admin_client.get(reverse("wagtail_command_palette:frame"))
 
     assert 'href="//testserver/admin/#command-palette"' in html
+    assert (
+        'data-wcp-frame="//testserver/admin/command-palette/frame/#command-palette"'
+        in html
+    )
+    assert "wagtail_command_palette/userbar.js" in html
+    assert frame["X-Frame-Options"] == "SAMEORIGIN"
+    assert 'id="wcp"' in frame.content.decode()
