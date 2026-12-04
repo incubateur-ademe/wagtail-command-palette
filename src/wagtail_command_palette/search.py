@@ -54,6 +54,14 @@ def _icon(model):
     return next((i for base, i in ICONS.items() if issubclass(model, base)), "snippet")
 
 
+def _preview_url(obj):
+    if isinstance(obj, AbstractImage):
+        return reverse("wagtail_command_palette:image_preview", args=[obj.pk])
+    # A document the browser would download cannot be shown.
+    if isinstance(obj, AbstractDocument) and obj.content_disposition == "inline":
+        return reverse("wagtail_command_palette:document_preview", args=[obj.pk])
+
+
 def _excerpt(text, query, width=100):
     # ponytail: modelsearch returns no highlights, so this looks for the query
     # words as typed; a stemmed match falls back to the start of the text.
@@ -86,6 +94,7 @@ def _models(request, query, finder):
                 "url": url,
                 "icon": _icon(model),
                 "meta": getattr(obj, "page_type_display_name", ""),
+                "preview_url": _preview_url(obj),
             }
             for obj in _hits(query, model)
             if (url := finder.get_edit_url(obj))

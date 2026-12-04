@@ -1,12 +1,26 @@
-/* The dialog, the field and the type styles are Wagtail's. */
+/* The dialog, the field and the type styles are Wagtail's: this only tightens
+   the dialog's padding, and widens it when a block preview shows beside the results. */
+#wcp .w-dialog__content {
+  padding: 1.5rem;
+}
+
+#wcp .w-dialog__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+#wcp-results,
+#wcp-preview {
+  height: min(50vh, 28rem);
+}
+
 #wcp-results {
-  max-height: 30vh;
-  margin-top: 1rem;
   overflow-y: auto;
 }
 
 #wcp-results .w-label-3 {
-  margin: 1rem 0 0.25rem;
+  margin: 0.75rem 0 0.25rem;
 }
 
 #wcp-results [role="option"] {
@@ -41,8 +55,28 @@
 
 #wcp-preview {
   width: 100%;
-  height: 22vh;
-  margin-top: 1rem;
   border: 1px solid var(--w-color-border-furniture);
   background: #fff;
+}
+
+@media (min-width: 50rem) {
+  #wcp:has(#wcp-preview:not([hidden])) .w-dialog__box {
+    width: min(72rem, 100%);
+    max-width: none;
+  }
+
+  #wcp:has(#wcp-preview:not([hidden])) .w-dialog__body {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+
+  #wcp form {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Too narrow for two columns: results only. */
+@media (max-width: 49.99rem) {
+  #wcp-preview {
+    display: none;
+  }
 }

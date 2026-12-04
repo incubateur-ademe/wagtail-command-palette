@@ -1,6 +1,6 @@
 {% load i18n static wagtailadmin_tags %}
 {% translate "Search" as title %}
-{% dialog id="wcp" icon_name="search" title=title %}
+{% dialog id="wcp" title=title %}
     {# w-swap fetches the results as the input changes, and when the dialog focuses it. #}
     <form action="{% url 'wagtail_command_palette:results' %}"
           method="get"
@@ -21,7 +21,7 @@
                data-action="input->w-swap#submitLazy focus->w-swap#submitLazy" />
     </form>
     <div id="wcp-results" role="listbox" aria-label="{% translate 'Results' %}"></div>
-    {# No allow-scripts: a block may hold raw HTML written by another editor. #}
-    <iframe id="wcp-preview" title="{% translate 'Block preview' %}" sandbox="allow-same-origin" hidden></iframe>
+    {# Each preview sandboxes itself with a Content-Security-Policy header. #}
+    <iframe id="wcp-preview" title="{% translate 'Preview' %}" hidden></iframe>
 {% enddialog %}
 <script defer src="{% static 'wagtail_command_palette/palette.js' %}"></script>

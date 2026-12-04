@@ -10,9 +10,9 @@ A <kbd>Cmd</kbd>+<kbd>K</kbd> command palette for the Wagtail admin. One search 
 | One per indexed model | Images, documents, snippets with `search_fields`… | django-modelsearch |
 | **Search in** | Every search the admin registers (`register_admin_search_area`), with the query filled in | A link to that search |
 
-A block result shows the rendered block under the list and opens the editor scrolled to that block.
+A block result shows the rendered block beside the list and opens the editor scrolled to that block. Images are previewed the same way, and so are the documents the browser can display (PDF by default, see `WAGTAILDOCS_INLINE_CONTENT_TYPES`).
 
-The palette is built from the admin's own parts: Wagtail's dialog, its `w-swap` controller to fetch results as you type, its icons and type styles. The package adds about 50 lines of JavaScript (the shortcut and the arrow keys) and 50 of CSS.
+The palette is built from the admin's own parts: Wagtail's dialog, its `w-swap` controller to fetch results as you type, its icons and type styles. The package adds about 55 lines of JavaScript (the shortcut and the arrow keys) and 80 of CSS.
 
 Results follow permissions: an object the user may not edit is left out, and so are its blocks.
 
@@ -56,7 +56,8 @@ modelsearch indexes a StreamField as one text per object, so it can tell which p
 
 - **Nested blocks**: a block inside a nested `StreamBlock` gets its own entry, and its text is taken out of its parent's. A section is found by its title, its paragraphs by their words.
 - **Drafts**: for models with revisions (pages included), the latest revision is indexed, since that is what the editor opens.
-- **Preview**: the block is rendered with [Wagtail's block preview template](https://docs.wagtail.org/en/stable/advanced_topics/streamfield_block_previews.html). Override `wagtailcore/shared/block_preview.html` to load your site's CSS, as for the block picker. The preview runs in a sandboxed iframe without scripts.
+- **Preview**: the block is rendered with [Wagtail's block preview template](https://docs.wagtail.org/en/stable/advanced_topics/streamfield_block_previews.html). Override `wagtailcore/shared/block_preview.html` to load your site's CSS, as for the block picker. The preview is sent with a `Content-Security-Policy: sandbox` header, so no script runs in it.
+- **Images and documents** are previewed by Wagtail's own views (the image preview of the URL generator, the document view), which this package only allows in a frame. Previewing a document counts as serving it: the `document_served` signal is sent.
 - Only blocks with searchable text are indexed: an image block without a caption is not found.
 
 ## Limits

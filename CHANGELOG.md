@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Preview of images, and of the documents the browser can display (PDF by default).
+
 ### Changed
 
 - The palette is now Wagtail's own dialog, and its results are fetched by Wagtail's
   `w-swap` controller: less JavaScript and CSS of its own, and the look of the admin.
-- The block preview shows under the results instead of beside them.
+- Previews sandbox themselves with a `Content-Security-Policy` header, instead of the
+  `sandbox` attribute of the frame.
 
 ### Removed
 

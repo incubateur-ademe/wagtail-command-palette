@@ -12,6 +12,8 @@ def register_admin_urls():
     urls = [
         path("", views.results, name="results"),
         path("block/<int:pk>/", views.BlockPreview.as_view(), name="block_preview"),
+        path("image/<int:pk>/", views.image_preview, name="image_preview"),
+        path("document/<int:pk>/", views.document_preview, name="document_preview"),
     ]
     return [path("command-palette/", include((urls, "wagtail_command_palette")))]
 

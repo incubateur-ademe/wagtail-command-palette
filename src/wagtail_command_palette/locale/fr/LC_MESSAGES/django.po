@@ -46,8 +46,8 @@ msgid "Results"
 msgstr "Résultats"
 
 #: templates/wagtail_command_palette/palette.html:20
-msgid "Block preview"
-msgstr "Aperçu du bloc"
+msgid "Preview"
+msgstr "Aperçu"
 
 #: templates/wagtail_command_palette/results.html:19
 #, python-format
