@@ -5,6 +5,7 @@ from wagtail.admin.admin_url_finder import AdminURLFinder
 from wagtail.admin.views.generic.preview import StreamFieldBlockPreview
 from wagtail.documents import get_document_model
 from wagtail.documents.views.serve import serve
+from wagtail.images import get_image_model
 from wagtail.images.views.images import preview
 from wagtail.utils.decorators import xframe_options_sameorigin_override
 
@@ -35,7 +36,11 @@ SANDBOX = "sandbox allow-same-origin"
 
 @xframe_options_sameorigin_override
 def image_preview(request, pk):
-    """Wagtail's image preview (which checks the permission), allowed in a frame."""
+    """Wagtail's image preview, allowed in a frame."""
+    # Wagtail checks the permission in its view only from 7.4.x on.
+    image = get_object_or_404(get_image_model(), pk=pk)
+    if not AdminURLFinder(request.user).get_edit_url(image):
+        raise Http404
     response = preview(request, pk, "max-1000x1000")
     response["Content-Security-Policy"] = SANDBOX
     return response

@@ -219,7 +219,7 @@ def test_previews_need_the_permission_to_edit(client):
         reverse("wagtail_command_palette:document_preview", args=[document.pk])
     )
 
-    assert image_preview.status_code in (302, 403)
+    assert image_preview.status_code == 404
     assert document_preview.status_code == 404
 
 
