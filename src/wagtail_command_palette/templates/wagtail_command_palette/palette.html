@@ -1,9 +1,15 @@
 {% load i18n static wagtailadmin_tags %}
-<dialog class="wcp" id="wcp" aria-label="{% translate 'Command palette' %}" data-url="{% url 'wagtail_command_palette:results' %}">
-    <div class="wcp__search">
-        {% icon name="search" %}
-        <input class="wcp__input"
-               type="text"
+{% translate "Search" as title %}
+{% dialog id="wcp" icon_name="search" title=title %}
+    {# w-swap fetches the results as the input changes, and when the dialog focuses it. #}
+    <form action="{% url 'wagtail_command_palette:results' %}"
+          method="get"
+          data-controller="w-swap"
+          data-w-swap-target-value="#wcp-results"
+          data-action="submit->w-swap#submit:prevent">
+        <input type="text"
+               name="q"
+               autofocus
                role="combobox"
                aria-expanded="true"
                aria-controls="wcp-results"
@@ -11,13 +17,11 @@
                aria-label="{% translate 'Search the admin' %}"
                placeholder="{% translate 'Search pages, blocks, snippets, settings…' %}"
                autocomplete="off"
-               spellcheck="false" />
-        <kbd class="wcp__key">esc</kbd>
-    </div>
-    <div class="wcp__body">
-        <div class="wcp__results" id="wcp-results" role="listbox" aria-label="{% translate 'Results' %}"></div>
-        {# No allow-scripts: a block may hold raw HTML written by another editor. #}
-        <iframe class="wcp__preview" title="{% translate 'Block preview' %}" sandbox="allow-same-origin" hidden></iframe>
-    </div>
-</dialog>
+               spellcheck="false"
+               data-action="input->w-swap#submitLazy focus->w-swap#submitLazy" />
+    </form>
+    <div id="wcp-results" role="listbox" aria-label="{% translate 'Results' %}"></div>
+    {# No allow-scripts: a block may hold raw HTML written by another editor. #}
+    <iframe id="wcp-preview" title="{% translate 'Block preview' %}" sandbox="allow-same-origin" hidden></iframe>
+{% enddialog %}
 <script defer src="{% static 'wagtail_command_palette/palette.js' %}"></script>

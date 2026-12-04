@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The palette is now Wagtail's own dialog, and its results are fetched by Wagtail's
+  `w-swap` controller: less JavaScript and CSS of its own, and the look of the admin.
+- The block preview shows under the results instead of beside them.
+
+### Removed
+
+- `BlockEntry.field_name` and `BlockEntry.block_type`, which nothing read. Run `migrate`.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

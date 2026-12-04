@@ -10,7 +10,9 @@ A <kbd>Cmd</kbd>+<kbd>K</kbd> command palette for the Wagtail admin. One search 
 | One per indexed model | Images, documents, snippets with `search_fields`… | django-modelsearch |
 | **Search in** | Every search the admin registers (`register_admin_search_area`), with the query filled in | A link to that search |
 
-A block result shows the rendered block next to the list and opens the editor scrolled to that block.
+A block result shows the rendered block under the list and opens the editor scrolled to that block.
+
+The palette is built from the admin's own parts: Wagtail's dialog, its `w-swap` controller to fetch results as you type, its icons and type styles. The package adds about 50 lines of JavaScript (the shortcut and the arrow keys) and 50 of CSS.
 
 Results follow permissions: an object the user may not edit is left out, and so are its blocks.
 

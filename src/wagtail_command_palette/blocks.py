@@ -44,24 +44,17 @@ def _own_text(block, value, found):
 
 
 def get_blocks(obj):
-    """Return (field name, stream child, text) for every stream block of `obj`."""
-    blocks = []
+    """Return (stream child, text) for every stream block of `obj`."""
+    found = []
     for field in stream_fields(type(obj)):
-        found = []
         _own_text(field.stream_block, getattr(obj, field.name), found)
-        blocks += [
-            # Rich text is indexed as HTML source: keep the words only.
-            (field.name, child, strip_tags(" ".join(texts)).strip())
-            for child, texts in found
-        ]
-    return blocks
+    # Rich text is indexed as HTML source: keep the words only.
+    return [(child, strip_tags(" ".join(texts)).strip()) for child, texts in found]
 
 
 def find_block(obj, block_id):
     """Return the stream child of `obj` with this id, or None."""
-    for _, child, _ in get_blocks(obj):
-        if child.id == block_id:
-            return child
+    return next((child for child, _ in get_blocks(obj) if child.id == block_id), None)
 
 
 def latest(obj):
@@ -74,25 +67,18 @@ def index_object(obj):
     """Rewrite the BlockEntry rows of `obj` from its current StreamField values."""
     content_type = ContentType.objects.get_for_model(obj)
     entries = BlockEntry.objects.filter(content_type=content_type, object_id=obj.pk)
-    rows = {
-        child.id: (field_name, child.block_type, text)
-        for field_name, child, text in get_blocks(obj)
-        if child.id and text
-    }
-    current = {e.block_id: (e.field_name, e.block_type, e.text) for e in entries}
-    if rows == current:
+    rows = {child.id: text for child, text in get_blocks(obj) if child.id and text}
+    if rows == dict(entries.values_list("block_id", "text")):
         return
     with transaction.atomic():
         # One by one, not in bulk: modelsearch indexes on post_save/post_delete.
         for entry in entries:
             entry.delete()
-        for block_id, (field_name, block_type, text) in rows.items():
+        for block_id, text in rows.items():
             BlockEntry.objects.create(
                 content_type=content_type,
                 object_id=obj.pk,
-                field_name=field_name,
                 block_id=block_id,
-                block_type=block_type,
                 text=text,
             )
 
