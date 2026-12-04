@@ -1,0 +1,55 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 06:03-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % "
+"1000000 == 0 ? 1 : 2;\n"
+#: search.py:118
+msgid "Blocks"
+msgstr "Blocs"
+
+#: search.py:126
+msgid "Go to"
+msgstr "Aller à"
+
+#: search.py:142
+msgid "Search in"
+msgstr "Rechercher dans"
+
+#: templates/wagtail_command_palette/palette.html:2
+msgid "Command palette"
+msgstr "Palette de commandes"
+
+#: templates/wagtail_command_palette/palette.html:11
+msgid "Search the admin"
+msgstr "Rechercher dans l’administration"
+
+#: templates/wagtail_command_palette/palette.html:12
+msgid "Search pages, blocks, snippets, settings…"
+msgstr "Rechercher des pages, blocs, fragments, réglages…"
+
+#: templates/wagtail_command_palette/palette.html:18
+msgid "Results"
+msgstr "Résultats"
+
+#: templates/wagtail_command_palette/palette.html:20
+msgid "Block preview"
+msgstr "Aperçu du bloc"
+
+#: templates/wagtail_command_palette/results.html:19
+#, python-format
+msgid "No results for “%(query)s”."
+msgstr "Aucun résultat pour « %(query)s »."

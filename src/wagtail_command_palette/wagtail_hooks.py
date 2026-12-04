@@ -1,0 +1,29 @@
+from django.template.loader import render_to_string
+from django.templatetags.static import static
+from django.urls import include, path
+from django.utils.html import format_html
+from wagtail import hooks
+
+from wagtail_command_palette import views
+
+
+@hooks.register("register_admin_urls")
+def register_admin_urls():
+    urls = [
+        path("", views.results, name="results"),
+        path("block/<int:pk>/", views.BlockPreview.as_view(), name="block_preview"),
+    ]
+    return [path("command-palette/", include((urls, "wagtail_command_palette")))]
+
+
+@hooks.register("insert_global_admin_css")
+def global_admin_css():
+    return format_html(
+        '<link rel="stylesheet" href="{}">',
+        static("wagtail_command_palette/palette.css"),
+    )
+
+
+@hooks.register("insert_global_admin_js")
+def global_admin_js():
+    return render_to_string("wagtail_command_palette/palette.html")

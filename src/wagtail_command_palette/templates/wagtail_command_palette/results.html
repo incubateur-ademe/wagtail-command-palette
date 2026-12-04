@@ -1,0 +1,20 @@
+{% load i18n wagtailadmin_tags %}
+{% for category in categories %}
+    <div class="wcp__group" role="group" aria-labelledby="wcp-group-{{ forloop.counter }}">
+        <div class="wcp__heading" id="wcp-group-{{ forloop.counter }}">{{ category.label }}</div>
+        {% for result in category.results %}
+            <a class="wcp__option"
+               role="option"
+               aria-selected="false"
+               id="wcp-option-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
+               href="{{ result.url }}"
+               {% if result.preview_url %}data-preview="{{ result.preview_url }}"{% endif %}>
+                {% icon name=result.icon %}
+                <span class="wcp__title">{{ result.title }}</span>
+                {% if result.meta %}<span class="wcp__meta">{{ result.meta }}</span>{% endif %}
+            </a>
+        {% endfor %}
+    </div>
+{% empty %}
+    <p class="wcp__empty">{% blocktranslate %}No results for “{{ query }}”.{% endblocktranslate %}</p>
+{% endfor %}
