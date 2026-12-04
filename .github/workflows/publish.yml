@@ -1,0 +1,83 @@
+# Publishes to PyPI when a GitHub release is published, with trusted publishing (no token).
+# See https://packaging.python.org/en/latest/guides/publishing-package-distribution-releases-using-github-actions-ci-cd-workflows/
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
+  compilemessages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install gettext to compile translation files
+        run: sudo apt-get install -y gettext
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false # prevent cache poisoning
+      # From src/, so that only this package's catalogs are compiled.
+      - run: uv run ../testmanage.py compilemessages
+        working-directory: src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compiled-message-catalogs
+          if-no-files-found: error
+          path: ./src/wagtail_command_palette/**/*.mo
+
+  build:
+    needs: [test, compilemessages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-message-catalogs
+          # The artifact is rooted at the folder before the upload's `**` wildcard.
+          path: src/wagtail_command_palette
+      - run: uv build --verbose
+      # Smoke test of the wheel about to be published (the test suite ran in `test`; its
+      # test project is not in the wheel): it imports and ships its non-Python files.
+      - run: >-
+          uv run --isolated --no-project --with dist/*.whl python -c
+          "import importlib.resources as r, wagtail_command_palette as w;
+          f = r.files('wagtail_command_palette');
+          assert all((f / p).is_file() for p in ('templates/wagtail_command_palette/palette.html', 'static/wagtail_command_palette/palette.js', 'locale/fr/LC_MESSAGES/django.mo'));
+          print(w.__version__)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: ./dist
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # required for trusted publishing
+    environment: pypi
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          print-hash: true
