@@ -12,7 +12,10 @@ class Command(BaseCommand):
             if not stream_fields(model):
                 continue
             count = 0
-            for obj in model._default_manager.iterator():
+            objects = model._default_manager.all()
+            if hasattr(model, "latest_revision"):
+                objects = objects.select_related("latest_revision")
+            for obj in objects.iterator(chunk_size=500):
                 # A page of a subclass is indexed with its own model, not here.
                 if getattr(obj, "specific_class", model) is not model:
                     continue

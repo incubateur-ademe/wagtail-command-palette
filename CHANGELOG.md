@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Faster block previews and block results: finding a block no longer extracts the
+  text of every block of the page.
+- Fewer queries per search: each category stops at its five results, and a page whose
+  blocks match several times is loaded once.
+- Saving an object only rewrites the index entries of the blocks that changed, instead
+  of all of them.
+- `update_block_index` loads the latest revision of each object in the same query.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

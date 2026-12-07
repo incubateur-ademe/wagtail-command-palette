@@ -1,5 +1,7 @@
 """What the palette finds for a query, by category."""
 
+from itertools import islice
+
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.utils.text import capfirst
@@ -13,7 +15,7 @@ from wagtail.documents.models import AbstractDocument
 from wagtail.images.models import AbstractImage
 from wagtail.models import Page
 
-from wagtail_command_palette.blocks import find_block, latest
+from wagtail_command_palette.blocks import latest, stream_children
 from wagtail_command_palette.models import BlockEntry
 
 
@@ -27,20 +29,25 @@ ICONS = {
 
 
 def _hits(query, model):
-    """Partial-word matches on autocomplete fields, then whole-word matches anywhere."""
+    """
+    Partial-word matches on autocomplete fields, then whole-word matches anywhere.
+
+    A generator, and the searches are lazy: the second one only runs when the
+    first has not filled the category.
+    """
     backend = get_search_backend()
     # ponytail: fetches twice the limit to make up for results the user may not
     # edit; filter on permissions in the query if whole categories come up short.
     fetch = LIMIT * 2
-    hits = []
+    searches = [backend.search(query, model, operator="and")]
     if model.get_autocomplete_search_fields():
-        hits += backend.autocomplete(query, model, operator="and")[:fetch]
-    hits += [
-        hit
-        for hit in backend.search(query, model, operator="and")[:fetch]
-        if hit not in hits
-    ]
-    return hits
+        searches.insert(0, backend.autocomplete(query, model, operator="and"))
+    seen = set()
+    for results in searches:
+        for hit in results[:fetch]:
+            if hit.pk not in seen:
+                seen.add(hit.pk)
+                yield hit
 
 
 def _title(obj):
@@ -88,29 +95,46 @@ def _models(request, query, finder):
         m for m in models if not any(m is not o and issubclass(m, o) for o in models)
     ]
     for model in sorted(roots, key=lambda m: m is not Page):
-        results = [
-            {
-                "title": _title(obj),
-                "url": url,
-                "icon": _icon(model),
-                "meta": getattr(obj, "page_type_display_name", ""),
-                "preview_url": _preview_url(obj),
-            }
+        editable = (
+            (obj, url)
             for obj in _hits(query, model)
             if (url := finder.get_edit_url(obj))
-        ]
+        )
         yield {
             "label": capfirst(model._meta.verbose_name_plural),
-            "results": results[:LIMIT],
+            "results": [
+                {
+                    "title": _title(obj),
+                    "url": url,
+                    "icon": _icon(model),
+                    "meta": getattr(obj, "page_type_display_name", ""),
+                    "preview_url": _preview_url(obj),
+                }
+                for obj, url in islice(editable, LIMIT)
+            ],
         }
 
 
 def _blocks(request, query, finder):
+    # Several blocks of one owner often match: load it, check it and walk its
+    # latest revision once.
+    owners = {}
+
+    def owner_of(entry):
+        key = (entry.content_type_id, entry.object_id)
+        if key not in owners:
+            owner = entry.content_object
+            url = owner and finder.get_edit_url(owner)
+            children = {c.id: c for c in stream_children(latest(owner))} if url else {}
+            owners[key] = owner, url, children
+        return owners[key]
+
     results = []
     for entry in _hits(query, BlockEntry):
-        owner = entry.content_object
-        url = owner and finder.get_edit_url(owner)
-        child = url and find_block(latest(owner), entry.block_id)
+        if len(results) == LIMIT:
+            break
+        owner, url, children = owner_of(entry)
+        child = children.get(entry.block_id)
         if not child:
             continue
         results.append(
@@ -124,7 +148,7 @@ def _blocks(request, query, finder):
                 ),
             }
         )
-    return {"label": _("Blocks"), "results": results[:LIMIT]}
+    return {"label": _("Blocks"), "results": results}
 
 
 def search(request, query):
